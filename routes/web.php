@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AiManagementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('public.home'))->name('home');
@@ -19,4 +21,13 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', fn () => view('app.dashboard'))->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::prefix('admin')->name('admin.')->middleware(EnsureAdmin::class)->group(function (): void {
+        Route::get('/ai-management', [AiManagementController::class, 'index'])->name('ai.index');
+        Route::post('/ai/providers', [AiManagementController::class, 'storeProvider'])->name('ai.providers.store');
+        Route::patch('/ai/providers/{provider}/toggle', [AiManagementController::class, 'toggleProvider'])->name('ai.providers.toggle');
+        Route::post('/ai/models', [AiManagementController::class, 'storeModel'])->name('ai.models.store');
+        Route::patch('/ai/models/{model}/toggle', [AiManagementController::class, 'toggleModel'])->name('ai.models.toggle');
+        Route::put('/ai/policies/{policy}', [AiManagementController::class, 'savePolicy'])->name('ai.policies.update');
+    });
 });
