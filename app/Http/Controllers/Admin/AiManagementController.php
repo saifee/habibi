@@ -30,14 +30,15 @@ class AiManagementController extends Controller
             'api_key' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        AiProvider::updateOrCreate(
-            ['provider_key' => $data['provider_key']],
-            [
-                'name' => $data['name'],
-                'base_url' => $data['base_url'] ?? null,
-                'api_key' => filled($data['api_key'] ?? null) ? $data['api_key'] : null,
-            ]
-        );
+        $values = [
+            'name' => $data['name'],
+            'base_url' => $data['base_url'] ?? null,
+        ];
+        if (filled($data['api_key'] ?? null)) {
+            $values['api_key'] = $data['api_key'];
+        }
+
+        AiProvider::updateOrCreate(['provider_key' => $data['provider_key']], $values);
 
         return back()->with('status', 'Provider saved. Add a model ID before routing requests to it.');
     }
