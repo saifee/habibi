@@ -57,7 +57,7 @@ return new class extends Migration
             DB::table('country_policies')->insert([
                 'country_code' => $code,
                 'country_name' => $name,
-                'policy_text' => $baseline,
+                'policy_text' => $code === 'GCC' ? $baseline : '',
                 'is_enabled' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
