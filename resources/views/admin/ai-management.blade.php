@@ -38,8 +38,11 @@
     <article class="workspace-card admin-section"><h2>Configured providers and models</h2>
         @forelse($providers as $provider)
             <div class="admin-record"><div><strong>{{ $provider->name }}</strong><p>{{ $provider->provider_key }} · {{ $provider->base_url ?: 'Provider default endpoint' }} · {{ $provider->api_key ? 'API key stored' : 'No API key stored' }}</p>
-                @foreach($provider->models as $model)<div class="admin-model">{{ $model->display_name }} <code>{{ $model->model_key }}</code>
+                @foreach($provider->models as $model)<div class="admin-model"><div><strong>{{ $model->display_name }}</strong> <code>{{ $model->model_key }}</code> @if($model->is_default)<span class="status-pill">DEFAULT</span>@endif</div>
                     <form method="POST" action="{{ route('admin.ai.models.toggle', $model) }}">@csrf @method('PATCH')<button class="button button-outline" type="submit">{{ $model->is_enabled ? 'Disable model' : 'Enable model' }}</button></form>
+                    @if($model->is_enabled && $provider->is_enabled && !$model->is_default)
+                    <form method="POST" action="{{ route('admin.ai.models.default', $model) }}">@csrf @method('PATCH')<button class="button button-outline" type="submit">Make default</button></form>
+                    @endif
                 </div>@endforeach
             </div><form method="POST" action="{{ route('admin.ai.providers.toggle', $provider) }}">@csrf @method('PATCH')<button class="button button-outline" type="submit">{{ $provider->is_enabled ? 'Disable provider' : 'Enable provider' }}</button></form></div>
         @empty <p>No providers registered yet.</p> @endforelse
@@ -55,6 +58,6 @@
             </form>
         @endforeach
     </article>
-    <div class="notice"><strong>Integration status: configuration foundation only.</strong><p>Provider records, model IDs and country policy profiles are stored. Live model requests, provider health checks, model routing, response moderation and usage metering are not implemented in this phase. Never paste production secrets into GitHub or support messages.</p></div>
+    <div class="notice"><strong>Live inference is enabled for configured providers.</strong><p>Choose one enabled model as the default. Chat requests are sent server-side; API keys are encrypted in the database and are never exposed to browsers. Country policies are injected as model instructions. This is an early testing guardrail, not a certified religious, legal or safety moderation system. Review provider privacy terms before sending user data. Never paste production secrets into GitHub or support messages.</p></div>
 </section>
 @endsection
