@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/ai/providers', [AiManagementController::class, 'storeProvider'])->name('ai.providers.store');
         Route::patch('/ai/providers/{provider}/toggle', [AiManagementController::class, 'toggleProvider'])->name('ai.providers.toggle');
         Route::post('/ai/models', [AiManagementController::class, 'storeModel'])->name('ai.models.store');
+        Route::patch('/ai/models/{model}/default', [AiManagementController::class, 'setDefaultModel'])->name('ai.models.default');
         Route::patch('/ai/models/{model}/toggle', [AiManagementController::class, 'toggleModel'])->name('ai.models.toggle');
         Route::put('/ai/policies/{policy}', [AiManagementController::class, 'savePolicy'])->name('ai.policies.update');
     });
