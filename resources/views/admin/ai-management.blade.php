@@ -9,6 +9,12 @@
     @if(session('status'))<div class="notice"><strong>{{ session('status') }}</strong></div>@endif
     @if($errors->any())<div class="notice"><strong>Please correct the following:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
+    <div class="workspace-grid usage-grid">
+        <article class="workspace-card"><span>30 DAYS</span><h2>{{ number_format($usage['requests']) }}</h2><p>AI requests</p></article>
+        <article class="workspace-card"><span>30 DAYS</span><h2>{{ number_format($usage['prompt_tokens'] + $usage['completion_tokens']) }}</h2><p>Reported tokens</p></article>
+        <article class="workspace-card"><span>30 DAYS</span><h2>{{ number_format($usage['failed']) }}</h2><p>Failed requests</p></article>
+    </div>
+
     <div class="workspace-grid">
         <article class="workspace-card">
             <span>01</span><h2>Register an AI provider</h2>
