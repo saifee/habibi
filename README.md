@@ -13,6 +13,8 @@ Arabic-first, English-switchable application foundation for the GCC.
 - Registration, login, logout and protected dashboard
 - MySQL migrations and Hostinger shared-hosting guide
 - Admin-managed AI provider and model registry for Qwen, DeepSeek, OpenAI / ChatGPT, Anthropic / Claude, xAI / Grok and OpenAI-compatible endpoints
+- Live server-side chat gateway for OpenAI-compatible APIs and Anthropic Messages API
+- Private conversations, GCC country context, model connection tests, default model selection and basic usage logs
 - Encrypted-at-rest provider API credentials
 - Shared GCC policy baseline with separate Saudi, UAE, Qatar, Kuwait, Bahrain and Oman profiles
 
@@ -34,7 +36,7 @@ Register your account, then run this from the application terminal:
 Sign in and open `/admin/ai-management`.
 
 ## Important implementation boundary
-The provider registry, encrypted credential storage, model registry and country policy editor are implemented as configuration foundations. Live inference calls, provider health checks, model routing, response moderation, usage metering and billing are not implemented yet. Do not treat a model marked enabled in the registry as a live connected model.
+The first live chat gateway is implemented for controlled testing with OpenAI-compatible providers and Anthropic. An administrator must configure a valid API key and exact model ID, enable the provider/model, test the connection and select a default model. Country policies are sent as system instructions, not enforced by a certified moderation engine. Basic token/request/latency logs are stored; cost calculation, quotas, robust independent moderation, RAG, billing and production hardening remain future work.
 
 ## Stack
 Laravel 13, Blade, MySQL, plain CSS. No Node build, Docker, Redis, Python service or GPU is required for the current foundation.
