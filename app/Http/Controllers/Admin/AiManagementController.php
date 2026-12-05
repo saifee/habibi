@@ -35,7 +35,11 @@ class AiManagementController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'provider_key' => ['required', 'in:qwen,deepseek,openai,anthropic,xai,openai_compatible'],
-            'base_url' => ['nullable', 'url', 'max:500', function ($attribute, $value, $fail): void {\n                if (filled($value) && (parse_url($value, PHP_URL_SCHEME) !== 'https' || parse_url($value, PHP_URL_USER) !== null)) {\n                    $fail('Provider endpoints must use HTTPS and must not contain embedded credentials.');\n                }\n            }],
+            'base_url' => ['nullable', 'url', 'max:500', function ($attribute, $value, $fail): void {
+                if (filled($value) && (parse_url($value, PHP_URL_SCHEME) !== 'https' || parse_url($value, PHP_URL_USER) !== null)) {
+                    $fail('Provider endpoints must use HTTPS and must not contain embedded credentials.');
+                }
+            }],
             'api_key' => ['nullable', 'string', 'max:10000'],
         ]);
 
