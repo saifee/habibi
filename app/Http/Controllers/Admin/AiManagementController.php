@@ -59,6 +59,23 @@ class AiManagementController extends Controller
         return back()->with('status', 'Model registry entry saved. This does not yet activate live inference.');
     }
 
+    public function testModel(AiModel $model, AiGateway $gateway): RedirectResponse
+    {
+        abort_unless($model->is_enabled && $model->provider?->is_enabled, 422, 'Enable the provider and model before testing.');
+
+        try {
+            $result = $gateway->reply([
+                ['role' => 'user', 'content' => 'Reply with the single word READY.'],
+            ], 'GCC', $model);
+
+            return back()->with('status', 'Connection successful: '.$model->display_name.' returned a response.');
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->withErrors(['provider_test' => 'Connection test failed. Check the provider URL, API key, model ID and server outbound HTTPS access.']);
+        }
+    }
+
     public function setDefaultModel(AiModel $model): RedirectResponse
     {
         abort_unless($model->is_enabled && $model->provider()->where('is_enabled', true)->exists(), 422, 'Enable the provider and model before making it the default.');
