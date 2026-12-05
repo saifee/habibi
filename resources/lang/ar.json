@@ -34,5 +34,6 @@
   "AI chat will be activated in a later phase.": "سيتم تفعيل المحادثة الذكية في مرحلة لاحقة.",
   "Demonstration only — no AI model is connected yet.": "نسخة تجريبية فقط — لم يتم ربط أي نموذج ذكاء اصطناعي بعد.",
   "Sign out": "تسجيل الخروج",
-  "Secure Arabic-first AI platform": "منصة ذكاء اصطناعي آمنة، تبدأ بالعربية"
+  "Secure Arabic-first AI platform": "منصة ذكاء اصطناعي آمنة، تبدأ بالعربية",
+  "Live AI chat is available after provider setup.": "تتوفر المحادثة الذكية بعد إعداد مزود الخدمة."
 }
