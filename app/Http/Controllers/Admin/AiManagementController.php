@@ -56,7 +56,7 @@ class AiManagementController extends Controller
             ['display_name' => $data['display_name']]
         );
 
-        return back()->with('status', 'Model registry entry saved. This does not yet activate live inference.');
+        return back()->with('status', 'Model registry entry saved. Enable the provider and model, then test the connection.');
     }
 
     public function testModel(AiModel $model, AiGateway $gateway): RedirectResponse
