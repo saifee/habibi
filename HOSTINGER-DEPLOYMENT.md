@@ -77,5 +77,5 @@ Confirm CLI PHP is 8.5. Use a version-specific PHP binary only if its exact path
 - SSL/HTTPS is enabled.
 - Remove archives, temporary scripts and backups from public_html.
 
-## Phase 1 boundary
-No Qwen, Gemini, Jais, Fanar, API gateway, vector database, model inference, payments or real AI chat is connected. Shared hosting runs the Laravel web app, not GPU inference.
+## Live testing boundary
+The application now includes an initial server-side AI chat gateway for OpenAI-compatible APIs and Anthropic. Configure a provider and exact model ID in /admin/ai-management, test the connection, and select a default model. Shared hosting runs the Laravel web app and calls external model APIs; it does not run vLLM, GPU inference, Python services or vector databases. See HOSTINGER-LIVE-TESTING.md for the test workflow and limitations.
