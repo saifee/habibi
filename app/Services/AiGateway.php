@@ -9,9 +9,9 @@ use RuntimeException;
 
 class AiGateway
 {
-    public function reply(array $messages, string $countryCode = 'SA'): array
+    public function reply(array $messages, string $countryCode = 'SA', ?AiModel $selectedModel = null): array
     {
-        $model = AiModel::query()
+        $model = $selectedModel ?? AiModel::query()
             ->with('provider')
             ->where('is_enabled', true)
             ->whereHas('provider', fn ($query) => $query->where('is_enabled', true))
