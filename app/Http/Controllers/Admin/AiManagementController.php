@@ -59,6 +59,16 @@ class AiManagementController extends Controller
         return back()->with('status', 'Model registry entry saved. This does not yet activate live inference.');
     }
 
+    public function setDefaultModel(AiModel $model): RedirectResponse
+    {
+        abort_unless($model->is_enabled && $model->provider()->where('is_enabled', true)->exists(), 422, 'Enable the provider and model before making it the default.');
+
+        AiModel::query()->update(['is_default' => false]);
+        $model->update(['is_default' => true]);
+
+        return back()->with('status', 'Default AI model updated.');
+    }
+
     public function toggleProvider(AiProvider $provider): RedirectResponse
     {
         $provider->update(['is_enabled' => ! $provider->is_enabled]);
