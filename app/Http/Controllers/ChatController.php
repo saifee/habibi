@@ -17,7 +17,7 @@ class ChatController extends Controller
     public function index(Request $request): View
     {
         $conversations = $request->user()->conversations()->latest('updated_at')->limit(30)->get();
-        $conversation = $request->user()->conversations()->latest('updated_at')->first();
+        $conversation = $request->user()->conversations()->with('messages')->latest('updated_at')->first();
 
         return view('app.chat', compact('conversations', 'conversation'));
     }
