@@ -39,6 +39,9 @@
         @forelse($providers as $provider)
             <div class="admin-record"><div><strong>{{ $provider->name }}</strong><p>{{ $provider->provider_key }} · {{ $provider->base_url ?: 'Provider default endpoint' }} · {{ $provider->api_key ? 'API key stored' : 'No API key stored' }}</p>
                 @foreach($provider->models as $model)<div class="admin-model"><div><strong>{{ $model->display_name }}</strong> <code>{{ $model->model_key }}</code> @if($model->is_default)<span class="status-pill">DEFAULT</span>@endif</div>
+                    @if($model->is_enabled && $provider->is_enabled)
+                    <form method="POST" action="{{ route('admin.ai.models.test', $model) }}">@csrf<button class="button button-outline" type="submit">Test connection</button></form>
+                    @endif
                     <form method="POST" action="{{ route('admin.ai.models.toggle', $model) }}">@csrf @method('PATCH')<button class="button button-outline" type="submit">{{ $model->is_enabled ? 'Disable model' : 'Enable model' }}</button></form>
                     @if($model->is_enabled && $provider->is_enabled && !$model->is_default)
                     <form method="POST" action="{{ route('admin.ai.models.default', $model) }}">@csrf @method('PATCH')<button class="button button-outline" type="submit">Make default</button></form>
