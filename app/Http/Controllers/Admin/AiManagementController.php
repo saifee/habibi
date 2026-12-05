@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\CountryPolicy;
+use App\Models\AiUsageLog;
 use App\Services\AiGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
