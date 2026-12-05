@@ -20,6 +20,12 @@ class AiManagementController extends Controller
             'providers' => AiProvider::with('models')->orderBy('name')->get(),
             'policies' => CountryPolicy::orderByRaw("CASE WHEN country_code = 'GCC' THEN 0 ELSE 1 END")
                 ->orderBy('country_name')->get(),
+            'usage' => [
+                'requests' => AiUsageLog::where('created_at', '>=', now()->subDays(30))->count(),
+                'failed' => AiUsageLog::where('created_at', '>=', now()->subDays(30))->where('status', 'failed')->count(),
+                'prompt_tokens' => (int) AiUsageLog::where('created_at', '>=', now()->subDays(30))->sum('prompt_tokens'),
+                'completion_tokens' => (int) AiUsageLog::where('created_at', '>=', now()->subDays(30))->sum('completion_tokens'),
+            ],
         ]);
     }
 
