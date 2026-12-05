@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::post('/chat', [ChatController::class, 'create'])->name('chat.create');
+    Route::get('/chat/new', [ChatController::class, 'create'])->name('chat.create');
     Route::get('/chat/{conversation}', [ChatController::class, 'show'])->whereNumber('conversation')->name('chat.show');
     Route::post('/chat/{conversation}/messages', [ChatController::class, 'send'])
         ->whereNumber('conversation')->middleware('throttle:10,1')->name('chat.send');
