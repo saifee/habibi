@@ -11,7 +11,7 @@
             <a class="button button-gold button-large" href="{{ route('register') }}">{{ __('Start exploring') }} <span>←</span></a>
             <a class="text-link" href="#about">{{ __('About') }} <span>↗</span></a>
         </div>
-        <div class="hero-note">{{ __('Demonstration only — no AI model is connected yet.') }}</div>
+        <div class="hero-note">{{ __('Live AI chat is available after provider setup.') }}</div>
     </div>
     <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>

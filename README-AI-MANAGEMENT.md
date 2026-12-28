@@ -8,7 +8,7 @@ This phase adds an administrator-managed registry for external AI providers and 
 - Encrypted-at-rest provider API keys using Laravel's encrypted Eloquent cast.
 - Administrator-only management screen.
 - Shared GCC baseline plus SA, AE, QA, KW, BH and OM policy profiles.
-- AiPolicyEngine service to compose the baseline and country-specific instructions for a future model request.
+- AiPolicyEngine service to compose the baseline and country-specific instructions for each model request.
 - Artisan command to grant admin access to an existing account.
 
 ## Setup
@@ -28,7 +28,7 @@ This phase adds an administrator-managed registry for external AI providers and 
 - Rotate any key that may have been exposed.
 
 ## Important implementation boundary
-This phase stores provider configuration and prepares country-aware policy instructions. It does not yet send inference requests to providers, verify credentials, moderate generated responses, route between models, or charge users. Provider and model enabled flags are administrative metadata until the inference gateway is implemented.
+Chat requests go to the default enabled model of an enabled provider, with the country-aware policy text as system instructions. If the default is unavailable, the first other enabled model is used. Test connection sends one small real request. The platform does not moderate generated responses, enforce quotas, or charge users. See HOSTINGER-LIVE-TESTING.md.
 
 ## Policy design
 The GCC profile is a common minimum. Country profiles add context and must not silently overwrite the shared baseline. Administrators should distinguish binding law, official guidance, platform safety rules, cultural context and scholarly opinions. The system should preserve respectful discussion, comparative religion, education and legitimate research, including where scholarly views differ.
