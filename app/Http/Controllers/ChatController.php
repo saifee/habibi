@@ -1,15 +1,16 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\AiUsageLog;
-use App\\Models\\ChatMessage;
-use App\\Models\\Conversation;
-use App\\Services\\AiGateway;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\View\\View;
+use App\Models\AiUsageLog;
+use App\Models\ChatMessage;
+use App\Models\Conversation;
+use App\Services\AiGateway;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use Throwable;
 
 class ChatController extends Controller
@@ -49,19 +50,20 @@ class ChatController extends Controller
 
         $active = $request->user()->conversations()->findOrFail($conversation);
         $active->update(['country_code' => $data['country_code']]);
+        $request->user()->update(['country_code' => $data['country_code']]);
 
         $userMessage = trim($data['message']);
-        $active->messages()->create(['role' => 'user', 'content' => $userMessage]);
-        if ($active->title === 'New conversation') {
-            $active->update(['title' => mb_substr($userMessage, 0, 60)]);
-        }
+        $question = $active->messages()->create(['role' => 'user', 'content' => $userMessage]);
 
-        $history = $active->messages()->latest()->limit(20)->get()->reverse()
+        $history = $active->messages()->reorder('id', 'desc')->limit(20)->get()->reverse()
             ->map(fn (ChatMessage $message) => ['role' => $message->role, 'content' => $message->content])
             ->values()->all();
 
+        $model = $gateway->activeModel();
+        $started = microtime(true);
+
         try {
-            $result = $gateway->reply($history, $data['country_code']);
+            $result = $gateway->reply($history, $data['country_code'], $model);
             DB::transaction(function () use ($active, $request, $result): void {
                 $active->messages()->create([
                     'role' => 'assistant',
@@ -83,16 +85,26 @@ class ChatController extends Controller
                     'status' => 'success',
                 ]);
             });
+            if ($active->title === 'New conversation') {
+                $active->title = mb_substr($userMessage, 0, 60);
+            }
             $active->touch();
         } catch (Throwable $exception) {
             report($exception);
+            // The text goes back into the composer, so keeping the row would duplicate it on retry.
+            $question->delete();
             AiUsageLog::create([
                 'user_id' => $request->user()->id,
+                'ai_provider_id' => $model?->ai_provider_id,
+                'ai_model_id' => $model?->id,
                 'conversation_id' => $active->id,
+                'http_status' => $exception instanceof RequestException ? $exception->response->status() : null,
+                'latency_ms' => (int) round((microtime(true) - $started) * 1000),
                 'status' => 'failed',
             ]);
 
-            return back()->withInput()->with('chat_error', 'HABIBI could not reach an active AI model. Please check the provider configuration or try again.');
+            return redirect()->route('chat.show', $active)->withInput()
+                ->with('chat_error', __('HABIBI could not get an answer from the AI model. Your message is still in the box below; please try again.'));
         }
 
         return redirect()->route('chat.show', $active);

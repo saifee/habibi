@@ -8,8 +8,10 @@ use App\Models\AiProvider;
 use App\Models\CountryPolicy;
 use App\Models\AiUsageLog;
 use App\Services\AiGateway;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
 
@@ -35,7 +37,7 @@ class AiManagementController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'provider_key' => ['required', 'in:qwen,deepseek,openai,anthropic,xai,openai_compatible'],
-            'base_url' => ['nullable', 'url', 'max:500', function ($attribute, $value, $fail): void {
+            'base_url' => ['nullable', Rule::requiredIf(fn () => $request->input('provider_key') === 'openai_compatible'), 'url', 'max:500', function ($attribute, $value, $fail): void {
                 if (filled($value) && (parse_url($value, PHP_URL_SCHEME) !== 'https' || parse_url($value, PHP_URL_USER) !== null)) {
                     $fail('Provider endpoints must use HTTPS and must not contain embedded credentials.');
                 }
@@ -43,10 +45,11 @@ class AiManagementController extends Controller
             'api_key' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $values = [
-            'name' => $data['name'],
-            'base_url' => $data['base_url'] ?? null,
-        ];
+        // Blank fields keep the stored value, so rotating a key does not reset a custom endpoint.
+        $values = ['name' => $data['name']];
+        if (filled($data['base_url'] ?? null)) {
+            $values['base_url'] = $data['base_url'];
+        }
         if (filled($data['api_key'] ?? null)) {
             $values['api_key'] = $data['api_key'];
         }
@@ -77,7 +80,7 @@ class AiManagementController extends Controller
         abort_unless($model->is_enabled && $model->provider?->is_enabled, 422, 'Enable the provider and model before testing.');
 
         try {
-            $result = $gateway->reply([
+            $gateway->reply([
                 ['role' => 'user', 'content' => 'Reply with the single word READY.'],
             ], 'GCC', $model);
 
@@ -85,7 +88,9 @@ class AiManagementController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return back()->withErrors(['provider_test' => 'Connection test failed. Check the provider URL, API key, model ID and server outbound HTTPS access.']);
+            $status = $exception instanceof RequestException ? ' (HTTP '.$exception->response->status().')' : '';
+
+            return back()->withErrors(['provider_test' => 'Connection test failed'.$status.'. Check the provider URL, API key, model ID and server outbound HTTPS access.']);
         }
     }
 

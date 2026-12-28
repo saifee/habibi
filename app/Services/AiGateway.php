@@ -1,22 +1,35 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\AiModel;
-use App\\Models\\AiProvider;
-use Illuminate\\Support\\Facades\\Http;
+use App\Models\AiModel;
+use App\Models\AiProvider;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class AiGateway
 {
-    public function reply(array $messages, string $countryCode = 'SA', ?AiModel $selectedModel = null): array
+    private const TIMEOUT_SECONDS = 90;
+
+    // Reasoning models count their thinking against this limit, so a small value returns empty answers.
+    private const MAX_OUTPUT_TOKENS = 8192;
+    private const MAX_OUTPUT_TOKENS_GENERIC = 4096;
+
+    /** The enabled default model, or the first enabled model when no default is usable. */
+    public function activeModel(): ?AiModel
     {
-        $model = $selectedModel ?? AiModel::query()
+        return AiModel::query()
             ->with('provider')
             ->where('is_enabled', true)
             ->whereHas('provider', fn ($query) => $query->where('is_enabled', true))
             ->orderByDesc('is_default')
+            ->orderBy('id')
             ->first();
+    }
+
+    public function reply(array $messages, string $countryCode = 'SA', ?AiModel $selectedModel = null): array
+    {
+        $model = $selectedModel ?? $this->activeModel();
 
         if (! $model || ! $model->provider) {
             throw new RuntimeException('No enabled AI model is configured. Ask an administrator to configure a provider, API key and model.');
@@ -31,14 +44,14 @@ class AiGateway
         $started = microtime(true);
 
         if ($provider->provider_key === 'anthropic') {
-            $response = Http::timeout(60)->connectTimeout(10)
+            $response = Http::timeout(self::TIMEOUT_SECONDS)->connectTimeout(10)
                 ->withHeaders([
                     'x-api-key' => $provider->api_key,
                     'anthropic-version' => '2023-06-01',
                     'content-type' => 'application/json',
                 ])->post($this->anthropicUrl($provider), [
                     'model' => $model->model_key,
-                    'max_tokens' => 1800,
+                    'max_tokens' => self::MAX_OUTPUT_TOKENS,
                     'system' => $system,
                     'messages' => $this->cleanMessages($messages),
                 ]);
@@ -50,7 +63,7 @@ class AiGateway
             $promptTokens = (int) ($usage['input_tokens'] ?? 0);
             $completionTokens = (int) ($usage['output_tokens'] ?? 0);
         } else {
-            $response = Http::timeout(60)->connectTimeout(10)
+            $response = Http::timeout(self::TIMEOUT_SECONDS)->connectTimeout(10)
                 ->withToken($provider->api_key)
                 ->acceptJson()
                 ->post($this->openAiUrl($provider), [
@@ -59,8 +72,7 @@ class AiGateway
                         [['role' => 'system', 'content' => $system]],
                         $this->cleanMessages($messages)
                     ),
-                    'temperature' => 0.4,
-                    'max_tokens' => 1800,
+                    ...$this->openAiOptions($provider),
                 ]);
             $response->throw();
             $payload = $response->json();
@@ -86,12 +98,24 @@ class AiGateway
         ];
     }
 
+    /** Providers require the conversation to open with a user turn, which the 20-message window can cut off. */
     private function cleanMessages(array $messages): array
     {
         return collect($messages)->take(-20)->map(fn (array $message) => [
             'role' => in_array($message['role'] ?? '', ['user', 'assistant'], true) ? $message['role'] : 'user',
             'content' => mb_substr((string) ($message['content'] ?? ''), 0, 8000),
-        ])->values()->all();
+        ])->skipUntil(fn (array $message) => $message['role'] === 'user')->values()->all();
+    }
+
+    /** OpenAI reasoning models reject max_tokens and a custom temperature; xAI has deprecated max_tokens. */
+    private function openAiOptions(AiProvider $provider): array
+    {
+        return match ($provider->provider_key) {
+            'openai' => ['max_completion_tokens' => self::MAX_OUTPUT_TOKENS],
+            'xai' => ['temperature' => 0.4, 'max_completion_tokens' => self::MAX_OUTPUT_TOKENS],
+            'openai_compatible' => ['temperature' => 0.4, 'max_tokens' => self::MAX_OUTPUT_TOKENS_GENERIC],
+            default => ['temperature' => 0.4, 'max_tokens' => self::MAX_OUTPUT_TOKENS],
+        };
     }
 
     private function openAiUrl(AiProvider $provider): string

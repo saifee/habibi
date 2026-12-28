@@ -24,7 +24,7 @@
                 <label>Provider type<select name="provider_key" required>
                     <option value="qwen">Qwen</option><option value="deepseek">DeepSeek</option><option value="openai">OpenAI / ChatGPT</option><option value="anthropic">Anthropic / Claude</option><option value="xai">xAI / Grok</option><option value="openai_compatible">Other OpenAI-compatible API</option>
                 </select></label>
-                <label>API base URL (optional)<input type="url" name="base_url" maxlength="500" placeholder="https://api.example.com/v1"></label>
+                <label>API base URL (blank keeps the saved URL, or uses the provider default)<input type="url" name="base_url" maxlength="500" placeholder="https://api.example.com/v1"></label>
                 <label>API key<input type="password" name="api_key" autocomplete="new-password" maxlength="10000" placeholder="Paste provider API key"></label>
                 <button class="button button-gold" type="submit">Save provider</button>
             </form>

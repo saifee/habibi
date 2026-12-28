@@ -12,7 +12,7 @@ This branch adds the first live AI chat path to the Laravel application. It is i
 - Admin model enable/disable, default model selection and a small connection test.
 - GCC baseline plus additive country-specific policy instructions.
 - Basic usage records: requests, provider/model, latency, token counts and failures.
-- Per-user chat send throttling and admin test throttling.
+- Per-user chat send throttling and admin test throttling. Sign-up and login are limited per IP address.
 
 ## Hostinger requirements
 - PHP 8.3+ (the repository requires PHP ^8.3).
@@ -69,7 +69,7 @@ For other providers, choose Other OpenAI-compatible API and enter the provider's
 - Country policy text is included in the model's system instructions. It is not a certified or deterministic religious, legal, cultural or safety moderation engine.
 - There is no independent judge model, prompt-injection classifier, ingestion pipeline, RAG corpus, Arabic scholar knowledge graph, vector database, automated source verification, subscription billing, or enterprise tenant isolation in this initial live-testing slice.
 - The first gateway supports standard non-streaming chat responses. Provider-specific features and tool calling are not implemented.
-- Usage token counts depend on what the provider returns. Cost calculation and user quotas are not yet implemented.
+- Usage token counts depend on what the provider returns. Cost calculation and user quotas are not yet implemented. Registration is open, so anyone with an account can spend on your provider key: set a spending limit in the provider's own dashboard before sharing the site.
 - The connection test sends a small real API request and may incur provider charges.
 - The configured provider receives the user's prompt and recent conversation context. Review its privacy, data-retention and regional-processing terms. Do not use real sensitive personal, health, financial or confidential data during early testing.
 - The app must not be marketed as a source of fatwas. For personal religious rulings, users should consult qualified scholars.
